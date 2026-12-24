@@ -32,35 +32,84 @@ NUMBERS = {
 
 PAGE = """
 <!doctype html>
+<html lang="en" data-theme="indigo">
+<meta charset="utf-8">
 <title>Exam Score Predictor</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;600&display=swap">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 420px; margin: 2rem auto; padding: 0 1rem; }
-  label { display: block; margin-top: .8rem; text-transform: capitalize; }
-  input, select, button { width: 100%; box-sizing: border-box; padding: .5rem; margin-top: .25rem; }
-  button { margin-top: 1.2rem; }
+  :root { --bg:#eef0ff; --ink:#1d1b4b; --brand:#4338ca; --accent:#ffc83d; --card:#fff; --line:#cfd2f5; }
+  [data-theme="teal"] { --bg:#e6f6f3; --ink:#0c3b39; --brand:#0f766e; --accent:#ff9f80; --line:#bfe3dc; }
+  [data-theme="plum"] { --bg:#f8ecf6; --ink:#3b1140; --brand:#86198f; --accent:#a3e635; --line:#ebcbe7; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Figtree, system-ui, sans-serif; }
+  header { background:var(--brand); color:#fff; padding:2rem 1rem 5rem; }
+  .wrap { max-width:860px; margin:auto; }
+  h1 { font:700 clamp(2rem,6vw,3.2rem)/1.1 "Bricolage Grotesque", system-ui, sans-serif; margin:.5rem 0; }
+  .themes { display:flex; gap:.6rem; justify-content:flex-end; }
+  .themes button { width:28px; height:28px; border-radius:50%; border:2px solid #fff; cursor:pointer; }
+  main { max-width:860px; margin:-3.5rem auto 2rem; padding:0 1rem; }
+  .card { background:var(--card); border-radius:18px; padding:1.5rem; box-shadow:0 12px 30px #0002; }
+  .result { background:var(--accent); color:#1b1b1b; margin-bottom:1rem; }
+  .result strong { font:700 3.5rem/1 "Bricolage Grotesque", system-ui, sans-serif; }
+  .bar { height:14px; background:#fff9; border-radius:9px; overflow:hidden; margin-top:.8rem; }
+  .bar div { height:100%; background:var(--brand); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+  label { font-weight:600; }
+  input, select { display:block; width:100%; margin-top:.3rem; padding:.65rem; font:inherit; color:var(--ink);
+                  background:#fff; border:2px solid var(--line); border-radius:10px; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .go { width:100%; margin-top:1.5rem; padding:.9rem; border:0; border-radius:12px; background:var(--brand);
+        color:#fff; font:600 1.1rem Figtree, system-ui, sans-serif; cursor:pointer; }
+  .go:hover { filter:brightness(1.15); }
 </style>
-<h1>Exam Score Predictor</h1>
-{% if result is not none %}<h2>Predicted score: {{ result }}</h2>{% endif %}
-{% if error %}<p style="color:crimson">{{ error }}</p>{% endif %}
-<form method="post">
-  {% for name in features %}
-    <label>{{ name.replace('_', ' ') }}
-    {% if name in choices %}
-      <select name="{{ name }}">
-        {% for c in choices[name] %}
-          <option value="{{ c }}" {% if form.get(name) == c %}selected{% endif %}>{{ c }}</option>
-        {% endfor %}
-      </select>
-    {% else %}
-      {% set lo, hi, step = numbers[name] %}
-      <input type="number" name="{{ name }}" min="{{ lo }}" max="{{ hi }}" step="{{ step }}"
-             value="{{ form.get(name, '') }}" required>
-    {% endif %}
-    </label>
-  {% endfor %}
-  <button type="submit">Predict</button>
-</form>
+<header><div class="wrap">
+  <div class="themes">
+    <button type="button" data-t="indigo" style="background:#4338ca" aria-label="Indigo theme"></button>
+    <button type="button" data-t="teal" style="background:#0f766e" aria-label="Teal theme"></button>
+    <button type="button" data-t="plum" style="background:#86198f" aria-label="Plum theme"></button>
+  </div>
+  <h1>Exam Score Predictor</h1>
+  <p>Enter a student's details to estimate the exam score.</p>
+</div></header>
+<main>
+  {% if result is not none %}
+    <section class="card result" role="status">
+      Predicted score<br><strong>{{ result }}</strong> out of 100
+      <div class="bar"><div style="width:{{ result }}%"></div></div>
+    </section>
+  {% endif %}
+  {% if error %}<p class="card" role="alert" style="color:#b91c1c">{{ error }}</p>{% endif %}
+  <form method="post" class="card">
+    <div class="grid">
+    {% for name in features %}
+      <label>{{ name.replace('_', ' ').capitalize() }}
+      {% if name in choices %}
+        <select name="{{ name }}">
+          {% for c in choices[name] %}
+            <option value="{{ c }}" {% if form.get(name) == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      {% else %}
+        {% set lo, hi, step = numbers[name] %}
+        <input type="number" name="{{ name }}" min="{{ lo }}" max="{{ hi }}" step="{{ step }}"
+               placeholder="{{ lo }} to {{ hi }}" value="{{ form.get(name, '') }}" required>
+      {% endif %}
+      </label>
+    {% endfor %}
+    </div>
+    <button type="submit" class="go">Predict score</button>
+  </form>
+</main>
+<script>
+  const root = document.documentElement;
+  try { root.dataset.theme = localStorage.getItem("theme") || "indigo"; } catch (e) {}
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    root.dataset.theme = b.dataset.t;
+    try { localStorage.setItem("theme", b.dataset.t); } catch (e) {}
+  });
+</script>
+</html>
 """
 
 
